@@ -1,0 +1,124 @@
+@using ETFInvestmentSimulator.Controllers
+@using ETFInvestmentSimulator.Models
+@model List<DashboardPortfolioRow>
+@{
+    ViewData["Title"] = "Dashboard Portofolio";
+    var activities = ViewBag.Activities as List<RecentActivityItem> ?? new List<RecentActivityItem>();
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold mb-1">Dashboard Portofolio</h2>
+        <p class="text-secondary mb-0">Ringkasan investasi dan ketersediaan ETF dari database MySQL.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="/Etf" class="btn btn-outline-primary">Kelola Data ETF</a>
+        <a href="/Portfolio/Create" class="btn btn-primary">+ Buat Simulasi</a>
+        <a href="/Calculator" class="btn btn-outline-dark">Investment Calculator</a>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="bento-card p-3">
+            <div class="kpi-label">TOTAL MODAL INVESTASI</div>
+            <div class="kpi-value mt-1">$@(((decimal)ViewBag.TotalContributed).ToString("N2"))</div>
+            <small class="text-muted">Modal awal + setoran bulanan</small>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="bento-card p-3">
+            <div class="kpi-label">JUMLAH ETF TERSEDIA</div>
+            <div class="kpi-value mt-1">@ViewBag.EtfCount</div>
+            <small class="text-muted">Total ETF dalam database</small>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="bento-card p-3">
+            <div class="kpi-label">SIMULASI PORTOFOLIO</div>
+            <div class="kpi-value mt-1">@ViewBag.PortfolioCount</div>
+            <small class="text-muted">Portofolio tersimpan</small>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="bento-card p-3">
+            <div class="kpi-label">ESTIMASI NILAI AKHIR</div>
+            <div class="kpi-value text-success mt-1">$@(((decimal)ViewBag.TotalProjected).ToString("N2"))</div>
+            <small class="text-muted">Proyeksi compound growth</small>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-8">
+        <div class="bento-card p-4 h-100">
+            <h5 class="fw-bold mb-3">Ringkasan Portofolio Investasi Anda</h5>
+            @if (Model.Count == 0)
+            {
+                <div class="text-center py-5 text-secondary">
+                    <p class="fw-semibold mb-1">Belum ada portofolio investasi.</p>
+                    <p class="small">Mulai dengan memilih ETF dan membuat simulasi investasi pertama Anda.</p>
+                    <a href="/Portfolio/Create" class="btn btn-sm btn-primary mt-2">+ Buat Simulasi Pertama</a>
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Kode ETF</th>
+                                <th>Nama ETF</th>
+                                <th class="text-end">Modal Awal</th>
+                                <th class="text-end">Bulanan</th>
+                                <th class="text-end">Return/Thn</th>
+                                <th class="text-end">Periode</th>
+                                <th class="text-end">Proyeksi Akhir</th>
+                                <th class="text-end">Est. Profit</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var row in Model)
+                            {
+                                <tr>
+                                    <td class="fw-bold text-primary">@row.EtfCode</td>
+                                    <td>@row.EtfName</td>
+                                    <td class="text-end">$@row.InitialCapital.ToString("N2")</td>
+                                    <td class="text-end">$@row.MonthlyContribution.ToString("N2")</td>
+                                    <td class="text-end">@row.ExpectedReturn.ToString("N2")%</td>
+                                    <td class="text-end">@row.Years Thn</td>
+                                    <td class="text-end fw-semibold">$@row.FutureValue.ToString("N2")</td>
+                                    <td class="text-end text-success fw-semibold">$@row.EstimatedProfit.ToString("N2")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="bento-card p-4 h-100">
+            <h5 class="fw-bold mb-3">Aktivitas Terbaru</h5>
+            @if (activities.Count == 0)
+            {
+                <p class="text-muted small">Belum ada aktivitas tercatat.</p>
+            }
+            else
+            {
+                <ul class="list-group list-group-flush">
+                    @foreach (var act in activities)
+                    {
+                        <li class="list-group-item px-0 d-flex justify-content-between align-items-start">
+                            <div>
+                                <span class="badge bg-primary me-1">@act.ActivityType</span>
+                                <span class="small">@act.Description</span>
+                            </div>
+                            <small class="text-muted ms-2">@act.Timestamp.ToString("dd/MM HH:mm")</small>
+                        </li>
+                    }
+                </ul>
+            }
+        </div>
+    </div>
+</div>

@@ -1,0 +1,71 @@
+@using ETFInvestmentSimulator.Services
+@model List<ETFInvestmentSimulator.Models.PortfolioItem>
+@{
+    ViewData["Title"] = "Investment Portfolio";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold mb-1">Investment Portfolio</h2>
+        <p class="text-secondary mb-0">Kelola modal dan rencana investasi ETF Anda.</p>
+    </div>
+    <a href="/Portfolio/Create" class="btn btn-primary">+ Tambah Portofolio</a>
+</div>
+
+<div class="bento-card p-4">
+    @if (Model.Count == 0)
+    {
+        <div class="text-center py-5 text-secondary">
+            <p class="fw-semibold mb-1">Belum ada portofolio investasi tersimpan.</p>
+            <a href="/Portfolio/Create" class="btn btn-sm btn-primary mt-2">+ Buat Portofolio Pertama</a>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>No.</th>
+                        <th>Nama Portofolio</th>
+                        <th>ETF</th>
+                        <th class="text-end">Modal Awal</th>
+                        <th class="text-end">Bulanan</th>
+                        <th class="text-end">Return/Thn</th>
+                        <th class="text-end">Periode</th>
+                        <th class="text-end">Estimasi Nilai Akhir</th>
+                        <th class="text-center">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (int i = 0; i < Model.Count; i++)
+                    {
+                        var item = Model[i];
+                        var calc = CalculatorService.CalculateCompoundGrowth(
+                            item.InvestmentAmount,
+                            item.MonthlyContribution,
+                            item.ExpectedReturn,
+                            item.InvestmentYears);
+                        <tr>
+                            <td>@(i + 1)</td>
+                            <td class="fw-semibold">@item.PortfolioName</td>
+                            <td class="fw-bold text-primary">@item.EtfCode</td>
+                            <td class="text-end">$@item.InvestmentAmount.ToString("N2")</td>
+                            <td class="text-end">$@item.MonthlyContribution.ToString("N2")</td>
+                            <td class="text-end">@item.ExpectedReturn.ToString("N2")%</td>
+                            <td class="text-end">@item.InvestmentYears Thn</td>
+                            <td class="text-end fw-bold text-success">$@calc.FutureValue.ToString("N2")</td>
+                            <td class="text-center">
+                                <a href="/Portfolio/Edit/@item.Id" class="btn btn-sm btn-outline-primary">Edit</a>
+                                <form asp-action="Delete" asp-route-id="@item.Id" method="post" class="d-inline" onsubmit="return confirm('Hapus portofolio @item.PortfolioName?');">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Hapus</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
